@@ -3,7 +3,7 @@
 add_newline = true
 
 format = """
-$directory$git_branch$git_status$python$nodejs$rust$golang$status$cmd_duration$fill$time
+$username$hostname$directory$git_branch$git_status$python$nodejs$rust$golang$status$cmd_duration$fill$time
 $character"""
 
 [fill]

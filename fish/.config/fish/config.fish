@@ -1,3 +1,16 @@
+# ── Environment ─────────────────────────────────────
+# --global (not the default universal) keeps generated state out of the repo.
+set -gx EDITOR nvim
+set -gx VISUAL nvim
+set -gx TERMINAL kitty
+fish_add_path --global --move $HOME/.local/bin
+if test -d $HOME/.cargo/bin
+    fish_add_path --global $HOME/.cargo/bin
+end
+if test -d $HOME/.opencode/bin
+    fish_add_path --global $HOME/.opencode/bin
+end
+
 if status is-interactive
     set -g fish_greeting
     type -q starship; and starship init fish | source
@@ -63,11 +76,6 @@ if status is-interactive
     set -g __fish_git_prompt_char_untrackedfiles '…'
     set -g __fish_git_prompt_char_upstream_ahead '↑'
     set -g __fish_git_prompt_char_upstream_behind '↓'
-
-    # ── Environment ─────────────────────────────────
-    set -gx EDITOR nvim
-    set -gx VISUAL nvim
-    fish_add_path -m ~/.local/bin
 
     # ── Abbreviations ───────────────────────────────
     abbr -a g git
