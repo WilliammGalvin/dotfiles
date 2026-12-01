@@ -6,11 +6,18 @@
     defaultBranch = main
 
 [core]
-    pager = delta
+    pager = git-pager
     editor = nvim
+    commitGraph = true
 
 [interactive]
-    diffFilter = delta --color-only
+    diffFilter = git-diff-filter
+
+[column]
+    ui = auto
+
+[commit]
+    verbose = true
 
 [pull]
     rebase = true
@@ -20,6 +27,7 @@
 
 [fetch]
     prune = true
+    pruneTags = true
 
 [rebase]
     autoStash = true
@@ -30,6 +38,13 @@
 [diff]
     algorithm = histogram
     colorMoved = default
+    mnemonicPrefix = true
+
+[tag]
+    sort = version:refname
+
+[maintenance]
+    auto = true
 
 [rerere]
     enabled = true

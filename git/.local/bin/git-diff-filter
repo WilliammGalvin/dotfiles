@@ -1,0 +1,6 @@
+#!/bin/sh
+# Prefer git-delta, but pass the diff through untouched when it is missing.
+if command -v delta >/dev/null 2>&1; then
+	exec delta --color-only "$@"
+fi
+exec cat
