@@ -17,6 +17,14 @@ map("n", "<C-u>", "<C-u>zz", { desc = "Half-page up, keep cursor centered" })
 map("n", "n", "nzzzv", { desc = "Next search match, centered" })
 map("n", "N", "Nzzzv", { desc = "Previous search match, centered" })
 
+-- diagnostics
+map("n", "]d", function()
+	vim.diagnostic.jump({ count = 1, float = true })
+end, { desc = "Next diagnostic" })
+map("n", "[d", function()
+	vim.diagnostic.jump({ count = -1, float = true })
+end, { desc = "Previous diagnostic" })
+
 -- editing
 map("n", "J", "mzJ`z", { desc = "Join lines, keep cursor position" })
 map("n", "x", '"_x', { desc = "Delete character without yanking" })

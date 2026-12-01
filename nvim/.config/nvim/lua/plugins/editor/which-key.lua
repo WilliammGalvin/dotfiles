@@ -8,7 +8,11 @@ return {
 			{ "<leader>b", group = "buffer" },
 			{ "<leader>c", group = "code" },
 			{ "<leader>f", group = "find / terminal" },
+			{ "<leader>g", group = "git" },
+			{ "<leader>n", group = "notifications" },
+			{ "<leader>r", group = "rename / rust" },
 			{ "<leader>s", group = "search / replace" },
+			{ "<leader>u", group = "ui" },
 		},
 	},
 	keys = {

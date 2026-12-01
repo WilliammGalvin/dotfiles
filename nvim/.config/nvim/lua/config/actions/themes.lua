@@ -23,7 +23,7 @@ local function load_saved()
 	end
 	local name = f:read("*l")
 	f:close()
-	if name and name ~= "" and vim.tbl_contains(all_themes(), name) then
+	if name and name ~= "" then
 		return name
 	end
 end
@@ -39,24 +39,18 @@ end
 
 local initial = load_saved() or themes.default
 
-local current = 1
-for i, name in ipairs(themes.list) do
-	if name == initial then
-		current = i
-		break
+-- Map a colorscheme name (including variants like "tokyonight-night") to its
+-- entry in themes.list so cycling stays in sync.
+local function index_of(name)
+	for i, theme in ipairs(themes.list) do
+		if name == theme or name:sub(1, #theme + 1) == theme .. "-" then
+			return i
+		end
 	end
+	return 1
 end
 
-vim.api.nvim_create_autocmd("ColorScheme", {
-	callback = function()
-		for i, name in ipairs(themes.list) do
-			if name == vim.g.colors_name then
-				current = i
-				return
-			end
-		end
-	end,
-})
+local current = index_of(initial)
 
 local function load(name)
 	local ok, err = pcall(vim.cmd.colorscheme, name)
@@ -64,6 +58,7 @@ local function load(name)
 		vim.notify(("Couldn't load %s: %s"):format(name, err), vim.log.levels.WARN)
 		return false
 	end
+	current = index_of(name)
 	vim.api.nvim_echo({ { name, "Title" } }, false, {})
 	save(name)
 	return true
@@ -86,6 +81,7 @@ function M.restore()
 	local ok, err = pcall(vim.cmd.colorscheme, initial)
 	if not ok then
 		vim.notify(("Couldn't load %s: %s"):format(initial, err), vim.log.levels.WARN)
+		pcall(vim.cmd.colorscheme, themes.default)
 	end
 end
 
@@ -195,16 +191,5 @@ end, {
 	end,
 	desc = "Set colorscheme (no arg opens picker, ! shows all)",
 })
-
-if vim.v.vim_did_enter == 1 then
-	M.restore()
-else
-	vim.api.nvim_create_autocmd("VimEnter", {
-		once = true,
-		callback = function()
-			vim.schedule(M.restore)
-		end,
-	})
-end
 
 return M

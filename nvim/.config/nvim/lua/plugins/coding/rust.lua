@@ -50,20 +50,4 @@ return {
 		event = { "BufRead Cargo.toml" },
 		opts = {},
 	},
-
-	{
-		"stevearc/conform.nvim",
-		opts = {
-			formatters_by_ft = { rust = { "rustfmt" } },
-			format_on_save = { timeout_ms = 500, lsp_format = "fallback" },
-		},
-	},
-
-	{
-		"nvim-treesitter/nvim-treesitter",
-		opts = function(_, opts)
-			opts.ensure_installed = opts.ensure_installed or {}
-			vim.list_extend(opts.ensure_installed, { "rust", "toml" })
-		end,
-	},
 }

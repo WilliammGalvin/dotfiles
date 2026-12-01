@@ -31,3 +31,7 @@ require("lazy").setup({
 	checker = { enabled = false },
 	change_detection = { notify = false },
 })
+
+-- Startup plugins (including colorschemes) are loaded by this point, so it is
+-- safe to restore the saved theme now.
+require("config.actions.themes").restore()

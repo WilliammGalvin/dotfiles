@@ -1,3 +1,5 @@
+local languages = require("config.languages")
+
 return {
 	"neovim/nvim-lspconfig",
 	dependencies = {
@@ -5,7 +7,7 @@ return {
 		{
 			"mason-org/mason-lspconfig.nvim",
 			opts = {
-				ensure_installed = { "clangd", "lua_ls", "zls" },
+				ensure_installed = languages.install_servers(),
 				automatic_enable = false,
 			},
 		},
@@ -40,11 +42,11 @@ return {
 			},
 		})
 
-		local servers = { "clangd", "lua_ls", "zls" }
-		if vim.fn.executable("ocamllsp") == 1 then
-			table.insert(servers, "ocamllsp")
-		end
-		vim.lsp.enable(servers)
+		vim.lsp.config("bashls", {
+			filetypes = { "sh", "zsh" },
+		})
+
+		vim.lsp.enable(languages.servers())
 
 		vim.api.nvim_create_autocmd("LspAttach", {
 			group = vim.api.nvim_create_augroup("lsp-attach", { clear = true }),
@@ -55,6 +57,7 @@ return {
 
 				lmap("gd", vim.lsp.buf.definition, "Go to definition")
 				lmap("gD", vim.lsp.buf.declaration, "Go to declaration")
+				lmap("K", vim.lsp.buf.hover, "Hover documentation")
 				lmap("<leader>rn", vim.lsp.buf.rename, "Rename symbol")
 				lmap("<leader>ca", vim.lsp.buf.code_action, "Code action")
 				lmap("<leader>cd", vim.diagnostic.open_float, "Line diagnostics")

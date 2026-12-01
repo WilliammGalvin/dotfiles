@@ -3,25 +3,7 @@ return {
 	lazy = false,
 	build = ":TSUpdate",
 	config = function()
-		require("nvim-treesitter").install({
-			"c",
-			"cpp",
-			"cmake",
-			"make",
-			"zig",
-			"ocaml",
-			"ocaml_interface",
-			"lua",
-			"vim",
-			"vimdoc",
-			"query",
-			"bash",
-			"json",
-			"yaml",
-			"toml",
-			"markdown",
-			"markdown_inline",
-		})
+		require("nvim-treesitter").install(require("config.languages").parsers())
 
 		vim.api.nvim_create_autocmd("FileType", {
 			group = vim.api.nvim_create_augroup("treesitter-highlight", { clear = true }),

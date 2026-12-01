@@ -13,15 +13,7 @@ return {
 		},
 	},
 	opts = {
-		formatters_by_ft = {
-			lua = { "stylua" },
-			c = { "clang-format" },
-			cpp = { "clang-format" },
-			ocaml = { "ocamlformat" },
-			json = { "prettier" },
-			markdown = { "prettier" },
-			sh = { "shfmt" },
-		},
+		formatters_by_ft = require("config.languages").formatters_by_ft(),
 		format_on_save = function(bufnr)
 			if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
 				return
