@@ -76,3 +76,12 @@
 	plus-emph-style = syntax "#3b4a3a"
 	minus-style = syntax "#3a1f2b"
 	minus-emph-style = syntax "#5a2a40"
+# GitHub credentials through gh. Resolving `gh` via PATH (instead of the
+# absolute mise install path) keeps this file identical on every machine.
+# Run `gh auth login` once per machine; install gh with `bootstrap.sh`.
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential
