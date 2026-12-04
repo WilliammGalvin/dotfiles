@@ -6,7 +6,9 @@ step() { printf '==> %s\n' "$*"; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
 step "shell syntax"
-sh -n install.sh bootstrap.sh check.sh
+for script in install.sh bootstrap.sh check.sh; do
+	sh -n "$script"
+done
 
 step "fish syntax"
 if have fish; then
@@ -47,6 +49,26 @@ for forbidden in alacritty kitty starship tmux; do
 	fi
 done
 printf '    ok: alacritty/kitty/starship/tmux absent\n'
+
+step "no host-specific absolute paths"
+# The same repo is deployed on more than one machine, so paths like
+# /home/<user>/... must not be committed. Use $HOME or ~ instead.
+if command -v grep >/dev/null 2>&1; then
+	host_paths="$(grep -rInE '/(home|Users)/[[:alnum:]_.-]+' \
+		--exclude-dir=.git --exclude=check.sh . || true)"
+	if [ -n "$host_paths" ]; then
+		printf '%s\n' "$host_paths" | sed 's/^/    /'
+		printf '    failed: replace absolute home paths with $HOME or ~\n'
+		exit 1
+	fi
+	if git ls-files --error-unmatch fish/.config/fish/fish_variables >/dev/null 2>&1; then
+		printf '    failed: fish_variables is tracked (host-specific; remove it)\n'
+		exit 1
+	fi
+	printf '    ok: no absolute home paths or tracked fish_variables\n'
+else
+	printf '    skip: grep not installed\n'
+fi
 
 step "Omarchy integration"
 if have omarchy; then

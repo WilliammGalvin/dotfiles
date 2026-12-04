@@ -28,6 +28,11 @@ Personal dotfiles (Omarchy-first, Fedora still supported), symlinked into
   `~/.local/bin`), so new files always need a re-stow.
 - Deployed files are symlinks, so edits are live — just reload the app. Re-run
   `./install.sh` after **adding or removing** files.
+- Machines share the repo: first install with `./bootstrap.sh`, then `make sync`
+  (`git pull --ff-only` + `./install.sh`) to pull and re-stow. Keep files
+  host-agnostic — `check.sh` rejects `/home/<user>` paths and a tracked
+  `fish_variables`. gh credentials are per-machine (`gh auth login`);
+  `git/config` invokes `gh auth git-credential` via `PATH`.
 - Reload: fish `exec fish`, Neovim restart (see below). Tmux/starship/terminals
   reload via Omarchy (`omarchy restart terminal`, `omarchy refresh tmux`).
 - `VERSION` and `CHANGELOG.md` track releases; bump both before tagging.

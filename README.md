@@ -34,6 +34,37 @@ If the packages are already installed:
 make check
 ```
 
+## Syncing another machine
+
+The repo is the source of truth; every machine stows the same four packages.
+Machine-local state is never committed: gh tokens, fish's generated
+`fish_variables`, `~/vault`, and the project directories pinned on the
+dashboard (missing ones are hidden).
+
+First time on a second Omarchy machine:
+
+```sh
+git clone https://github.com/williammgalvin/dotfiles ~/dotfiles
+cd ~/dotfiles
+./bootstrap.sh                  # packages + ./install.sh
+gh auth login                   # git's credential helper calls `gh`
+chsh -s "$(command -v fish)"    # optional: make fish the login shell
+```
+
+On either machine, after the other one pushes:
+
+```sh
+cd ~/dotfiles
+make sync        # git pull --ff-only + ./install.sh
+make check
+```
+
+`make sync` re-stows the packages, so added, moved, and deleted files are
+reflected. It never overwrites real files; conflicts are backed up to
+`~/.local/share/dotfiles/backups/`. Restart Neovim afterwards; `:source` does
+not reload plugin specs. Plugins stay pinned by `lazy-lock.json`; `make update`
+refreshes them and the Mason tools.
+
 Each top-level directory is a stow package whose contents mirror `$HOME`:
 
 | Package       | Deploys                    | Notes                              |
@@ -88,7 +119,8 @@ current theme (`omarchy theme set`), with `oxocarbon`/`tokyonight` as fallbacks.
 
 ## External tools
 
-Prerequisites: `fish`, `neovim` (0.11+), `git`, `stow`.
+Prerequisites: `fish`, `neovim` (0.11+), `git`, `stow`, and `gh` (GitHub
+credentials; run `gh auth login` once per machine).
 
 - **Mason** auto-installs language servers and the formatters/linters it supports.
 - **Recommended**: `delta` (git pager; falls back to `less`)

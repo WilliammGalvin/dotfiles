@@ -75,6 +75,19 @@ fi
 
 git maintenance start >/dev/null 2>&1 || true
 
+if have gh && ! gh auth status >/dev/null 2>&1; then
+	printf '\nAuthenticate GitHub once per machine (`gh` is the git credential helper):\n'
+	printf '  gh auth login\n'
+fi
+
+if have fish; then
+	login_shell="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7 || true)"
+	fish_shell="$(command -v fish)"
+	if [ "$login_shell" != "$fish_shell" ]; then
+		printf '\nOptional: make fish the login shell with `chsh -s %s`.\n' "$fish_shell"
+	fi
+fi
+
 printf '\nBootstrap complete.\n'
 if is_omarchy; then
 	printf 'Reload fish with `exec fish`, then run: make check\n'

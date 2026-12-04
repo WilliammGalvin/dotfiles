@@ -2,19 +2,32 @@
 
 ## [Unreleased]
 
+### Added
+
+- Multi-machine sync workflow: `make sync` pulls with `--ff-only` and re-stows;
+  README documents first-time setup and ongoing syncing on a second Omarchy
+  machine.
+- `check.sh` rejects host-specific absolute home paths and a tracked
+  `fish_variables`, so portability regressions fail before they are pushed.
+
 ### Removed
 
 - All personal nvim theming: the theme registry, switcher, `:Theme` command,
   highlight overrides, and the `oxocarbon`/`tokyonight` plugins. Neovim now
   always uses Omarchy's generated `aether` colorscheme.
-
-### Removed
-
 - Omarchy-managed stow packages `alacritty`, `kitty`, `starship`, and `tmux`.
   Terminals, tmux, starship, hypr, and theming stay under
   `omarchy theme set` / `omarchy refresh`. `check.sh` fails if they reappear.
 
 ### Changed
+
+- `git/config` calls `gh auth git-credential` through `PATH` instead of a
+  machine-specific mise install path, so the same file works on every machine.
+  Run `gh auth login` once per machine.
+- `obsidian.nvim` stays dormant unless `~/vault` exists, avoiding errors on
+  Markdown buffers on machines without a vault.
+- `check.sh` checks each shell script individually instead of relying on
+  `sh -n` accepting multiple files.
 
 - `install.sh` stows only `environment`, `fish`, `git`, `nvim`; backs up
   conflicting real files to `~/.local/share/dotfiles/backups/` and never
