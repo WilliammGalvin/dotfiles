@@ -1,5 +1,6 @@
--- Shared highlight tweaks. Applied on every ColorScheme event so switching
--- themes keeps the transparent background and custom accent colors.
+-- Shared highlight tweaks. Applied on every ColorScheme event.
+-- On Omarchy (aether) we defer to the theme so `omarchy theme set` stays
+-- authoritative; personal overrides apply to bundled themes only.
 local M = {}
 
 local clear = {
@@ -24,7 +25,15 @@ local overrides = {
 	WinSeparator = { fg = "#393939", bg = "none" },
 }
 
+local function is_omarchy_theme()
+	return vim.g.colors_name == "aether"
+end
+
 function M.apply()
+	-- Let Omarchy's aether theme own its highlights entirely.
+	if is_omarchy_theme() then
+		return
+	end
 	for _, group in ipairs(clear) do
 		vim.api.nvim_set_hl(0, group, { bg = "none" })
 	end

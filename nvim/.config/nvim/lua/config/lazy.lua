@@ -27,7 +27,7 @@ require("lazy").setup({
 		{ import = "plugins.syntax" },
 		{ import = "plugins.ui" },
 	},
-	install = { colorscheme = { "oxocarbon", "habamax" } },
+	install = { colorscheme = { "aether", "oxocarbon", "habamax" } },
 	checker = { enabled = false },
 	change_detection = { notify = false },
 })

@@ -1,26 +1,35 @@
 # AGENTS.md
 
-Personal Fedora dotfiles, symlinked into `$HOME` with GNU stow. Configuration
-only: no application build or CI; `make check` validates the configs.
+Personal dotfiles (Omarchy-first, Fedora still supported), symlinked into
+`$HOME` with GNU stow. Configuration only: no application build or CI;
+`make check` validates the configs.
 
 ## Layout and deployment
 
 - Each top-level directory is a **stow package** mirroring `$HOME`
-  (`fish/.config/fish/config.fish` → `~/.config/fish/config.fish`). Packages:
-  `alacritty`, `environment`, `fish`, `git`, `kitty`, `nvim`, `starship`,
-  `tmux`, listed explicitly in `install.sh`.
+  (`fish/.config/fish/config.fish` → `~/.config/fish/config.fish`). Safe
+  packages: `environment`, `fish`, `git`, `nvim`. Set via `PACKAGES` /
+  `DOTFILES_PACKAGES` in `install.sh` (default `environment fish git nvim`).
+- Omarchy owns `alacritty`, `kitty`, `foot`, `ghostty`, `starship`, `tmux`,
+  `hypr`, `omarchy`, `btop`, `lazygit` — do NOT add stow packages for these.
+  Manage them with `omarchy theme set`, `omarchy refresh <app>`, and
+  `~/.config/omarchy/themed/`. `check.sh` fails if `alacritty/`, `kitty/`,
+  `starship/`, or `tmux/` reappear in the repo.
 - `./install.sh` runs `stow --target="$HOME" --no-folding --restow <pkg>` (needs
-  `stow`; the script `cd`s to the repo root). Add new packages to the loop in
-  `install.sh`. Dry run: `stow --simulate --no-folding --restow <pkg>`.
-- `./bootstrap.sh` installs the Fedora packages, then runs `./install.sh`.
+  `stow`; the script `cd`s to the repo root). It backs up conflicting real
+  files to `~/.local/share/dotfiles/backups/<name>.<stamp>.bak` first, and
+  skips any Omarchy-managed path. Dry run: `stow --simulate --no-folding --restow <pkg>`.
+- `./bootstrap.sh` detects Omarchy/Arch (`ID`/`ID_LIKE` in `/etc/os-release`)
+  and uses `omarchy pkg add` (fallback `pacman -S --needed`); otherwise it uses
+  `dnf install --skip-unavailable`. Then runs `./install.sh`.
   `make check` (or `./check.sh`) validates shell/fish/Lua syntax, stow
-  simulation, and app configs.
+  simulation, absence of Omarchy-managed packages, and Omarchy theme imports.
 - `--no-folding` stops stow from symlinking whole directories (e.g.
   `~/.local/bin`), so new files always need a re-stow.
 - Deployed files are symlinks, so edits are live — just reload the app. Re-run
-  `./install.sh` after **adding or removing** files. Expect `--restow` to abort
-  on a real (non-symlink) file in `$HOME`.
-- Reload: fish `exec fish`, tmux prefix `r`, Neovim restart (see below).
+  `./install.sh` after **adding or removing** files.
+- Reload: fish `exec fish`, Neovim restart (see below). Tmux/starship/terminals
+  reload via Omarchy (`omarchy restart terminal`, `omarchy refresh tmux`).
 - `VERSION` and `CHANGELOG.md` track releases; bump both before tagging.
 
 ## Neovim
@@ -45,24 +54,35 @@ only: no application build or CI; `make check` validates the configs.
   entries whose directories don't exist are hidden.
 - Mappings live in `lua/config/keybinds/`; `nvim/.config/nvim/README.md` documents
   them and must be updated with mapping changes.
+- Omarchy theme: `lua/config/themes.lua` defaults to `aether` when
+  `~/.local/state/omarchy/current/theme/neovim.lua` exists (else `oxocarbon`).
+  `lua/plugins/ui/aether.lua` loads the generated colors. `lua/config/highlights.lua`
+  skips personal overrides when `colors_name == "aether"` so `omarchy theme set`
+  stays authoritative. `lua/plugins/ui/colorscheme.lua` only forces oxocarbon on
+  fresh non-Omarchy installs; otherwise `config.actions.themes.restore()` picks
+  the saved theme. Keep every theme in `config/themes.lua` installed (tokyonight
+  and aether have their own specs).
 
 ## Gotchas
 
-- Shared highlight overrides live in `lua/config/highlights.lua` and run on every
-  `ColorScheme` event; `plugins/ui/colorscheme.lua` only selects the default.
-  Keep every theme in `config/themes.lua` installed (tokyonight has its own spec).
-- The palette is duplicated by hand in `alacritty/.config/alacritty.toml`,
-  `kitty/.config/kitty/kitty.conf`, `fish/.config/fish/config.fish`,
-  `starship/.config/starship.toml`, `tmux/.config/tmux/tmux.conf`, and
-  `nvim/.config/nvim/lua/config/highlights.lua` — change all six.
+- Fish palette in `fish/.config/fish/config.fish` is personal; Omarchy themes
+  manage terminal colors separately. Do not reintroduce cross-file palette sync
+  with alacritty/kitty/starship/tmux (those packages were removed).
 - `EDITOR`, `PATH`, and related environment values live in both
   `fish/.config/fish/config.fish` and
   `environment/.config/environment.d/10-dotfiles.conf`; keep them in sync.
-- `snacks.nvim` inline images need `kitty` + `ImageMagick`; tmux already sets
-  `allow-passthrough on`. `render-markdown.nvim` handles Markdown styling.
+  Do NOT set `TERMINAL` in `environment.d` — Omarchy owns the default terminal
+  (`omarchy install terminal`); fish only sets it if unset.
+- `snacks.nvim` inline images need a Kitty-graphics terminal + `ImageMagick`;
+  `render-markdown.nvim` handles Markdown styling.
 - `fish/.config/fish/fish_variables` is generated by fish and gitignored. Never
   edit or commit it; fish rewrites it with host-specific absolute paths.
 - Git's pager and interactive diff filter point at wrappers in `git/.local/bin/`
   (`git-pager`, `git-diff-filter`) so git still works when `delta` is absent.
-  They must stay executable and on `PATH` (`~/.local/bin`).
+  They must stay executable and on `PATH` (`~/.local/bin`). `git/.config/git/config`
+  merges Omarchy defaults (aliases, diff, rerere, pull/push, branch/tag sort);
+  keep that union when editing.
 - Host-specific absolute paths appear in `dashboard.lua` (pinned projects).
+- Stowing `nvim` replaces Omarchy's LazyVim starter in `~/.config/nvim` —
+  `install.sh` backs it up first. Restore Omarchy behavior by removing the
+  symlink and re-running the LazyVim bootstrap (or restoring the backup).

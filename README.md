@@ -1,18 +1,30 @@
 # dotfiles
 
-Personal dotfiles for Fedora Linux, symlinked into `$HOME` with
+Personal dotfiles for Omarchy (Arch) and Fedora, symlinked into `$HOME` with
 [GNU stow](https://www.gnu.org/software/stow/).
+
+Designed to **defer to Omarchy**: terminals, tmux, starship, hypr, and theming
+stay under `omarchy theme set` / `omarchy refresh`. This repo only manages
+shell, git, editor, and environment.
 
 **Release:** [v1.0.0](https://github.com/WilliammGalvin/dotfiles/releases/tag/v1.0.0)
 
 ## Install
 
-On a fresh Fedora machine:
+On Omarchy:
 
 ```sh
 git clone <this-repo> ~/dotfiles
 cd ~/dotfiles
-./bootstrap.sh   # installs packages, then runs install.sh
+./bootstrap.sh   # omarchy pkg add + ./install.sh
+```
+
+On Fedora:
+
+```sh
+git clone <this-repo> ~/dotfiles
+cd ~/dotfiles
+./bootstrap.sh   # dnf install + ./install.sh
 ```
 
 If the packages are already installed:
@@ -24,21 +36,37 @@ make check
 
 Each top-level directory is a stow package whose contents mirror `$HOME`:
 
-| Package       | Deploys                       |
-| ------------- | ----------------------------- |
-| `alacritty`   | `~/.config/alacritty.toml`    |
-| `environment` | `~/.config/environment.d/`    |
-| `fish`        | `~/.config/fish/`             |
-| `git`         | `~/.config/git/`              |
-| `kitty`       | `~/.config/kitty/`            |
-| `nvim`        | `~/.config/nvim/`             |
-| `starship`    | `~/.config/starship.toml`     |
-| `tmux`        | `~/.config/tmux/`             |
+| Package       | Deploys                    | Notes                              |
+| ------------- | -------------------------- | ---------------------------------- |
+| `environment` | `~/.config/environment.d/` | Coexists with Omarchy's fcitx conf |
+| `fish`        | `~/.config/fish/`          | Extra shell; Omarchy default stays bash |
+| `git`         | `~/.config/git/` + `~/.local/bin/` | Merges Omarchy defaults + delta fallbacks |
+| `nvim`        | `~/.config/nvim/`          | Custom config; uses `aether` on Omarchy |
 
-`install.sh` stows every package to `$HOME` with `--no-folding --restow`. The
-deployed files are symlinks, so edits take effect immediately; re-run
-`./install.sh` after adding or removing files. Preview a package with
+`install.sh` stows only these four packages with `--no-folding --restow`.
+Existing real files are backed up to `~/.local/share/dotfiles/backups/` first,
+never overwritten. The deployed files are symlinks, so edits take effect
+immediately; re-run `./install.sh` after adding or removing files. Override
+with `DOTFILES_PACKAGES="fish nvim" ./install.sh`. Preview with
 `stow --simulate --no-folding --restow <pkg>`.
+
+## Omarchy-owned (not in this repo)
+
+These are managed by Omarchy and intentionally absent here:
+
+- Terminals: `alacritty` (`general.import` → theme), `kitty` (`include` → theme),
+  `foot`, `ghostty` — change with `omarchy theme set <name>`, reset with
+  `omarchy refresh config <path>`.
+- `tmux` (`~/.config/tmux/tmux.conf`) — Omarchy's `C-Space` + theme-aware config.
+  Reset with `omarchy refresh tmux`.
+- `starship` (`~/.config/starship.toml`) — Omarchy's minimal cyan prompt.
+- `hypr` (`~/.config/hypr/`) — edit `bindings.lua` / `monitors.lua` directly,
+  validate with `hyprctl reload` + `hyprctl configerrors`.
+- `omarchy` (`~/.config/omarchy/`) — shell, themes, hooks.
+
+To customize themed apps for every theme, write a template in
+`~/.config/omarchy/themed/` (see `omarchy theme set --help` and the Omarchy
+theming guide), not a stow package.
 
 ## Languages
 
@@ -55,13 +83,16 @@ linters; tree-sitter downloads the parsers. Compilers and runtimes (Rust, Zig,
 Go, JDK, GHC, OCaml, Julia, Elixir, etc.) must be installed separately — see
 [`nvim/.config/nvim/README.md#language-toolchains`](nvim/.config/nvim/README.md#language-toolchains).
 
+On Omarchy, Neovim defaults to the `aether` colorscheme generated from the
+current theme (`omarchy theme set`), with `oxocarbon`/`tokyonight` as fallbacks.
+
 ## External tools
 
-Prerequisites: `fish`, `starship`, `tmux`, `alacritty`, `neovim` (0.11+), `git`.
+Prerequisites: `fish`, `neovim` (0.11+), `git`, `stow`.
 
 - **Mason** auto-installs language servers and the formatters/linters it supports.
 - **Recommended**: `delta` (git pager; falls back to `less`)
-- **Images in Neovim**: `kitty` + `ImageMagick` (`magick`)
+- **Images in Neovim**: a Kitty-graphics terminal + `ImageMagick` (`magick`)
 - **Optional**: `eza`, `bat`, `fzf`, `zoxide`, `fd`, `chafa`, `make` (Telescope
   fzf extension)
 

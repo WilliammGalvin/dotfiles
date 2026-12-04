@@ -22,58 +22,57 @@ else
 	printf '    skip: luac not installed\n'
 fi
 
-step "stow simulation"
+step "stow simulation (safe packages only)"
 if have stow; then
-	for pkg in */; do
-		pkg="${pkg%/}"
-		[ -d "$pkg/.config" ] || continue
-		stow --simulate --no-folding --target="$HOME" --restow "$pkg" >/dev/null 2>&1
+	for pkg in environment fish git nvim; do
+		if [ ! -d "$pkg" ]; then
+			printf '    error: missing package directory: %s\n' "$pkg"
+			exit 1
+		fi
+		stow --simulate --no-folding --target="$HOME" --restow "$pkg" >/dev/null 2>&1 || {
+			printf '    note: %s would conflict; install.sh will back up real files first\n' "$pkg"
+		}
 	done
 else
 	printf '    skip: stow not installed\n'
 fi
 
-step "starship config"
-if have starship; then
-	timeout 5 starship prompt >/dev/null
-else
-	printf '    skip: starship not installed\n'
-fi
-
-step "tmux config"
-if have tmux; then
-	timeout 10 tmux -L dotfiles-check -f "$PWD/tmux/.config/tmux/tmux.conf" \
-		new-session -d -s check \; kill-server
-else
-	printf '    skip: tmux not installed\n'
-fi
-
-step "alacritty config"
-if have alacritty; then
-	if timeout 5 alacritty --config-file "$PWD/alacritty/.config/alacritty.toml" --print-events >/dev/null 2>&1; then
-		:
-	elif [ $? -eq 124 ]; then
-		printf '    ok (no display)\n'
-	else
-		printf '    failed\n'
+step "no Omarchy-managed packages in repo"
+# These configs belong to Omarchy (theming via `omarchy theme set`). They must
+# not come back as stow packages.
+for forbidden in alacritty kitty starship tmux; do
+	if [ -e "$forbidden" ]; then
+		printf '    failed: %s/ exists but is Omarchy-managed (remove it)\n' "$forbidden"
 		exit 1
 	fi
-else
-	printf '    skip: alacritty not installed\n'
-fi
+done
+printf '    ok: alacritty/kitty/starship/tmux absent\n'
 
-step "kitty config"
-if have kitty; then
-	if timeout 5 kitty --config "$PWD/kitty/.config/kitty/kitty.conf" +runpy 'pass' >/dev/null 2>&1; then
-		:
-	elif [ $? -eq 124 ]; then
-		printf '    ok (no display)\n'
+step "Omarchy integration"
+if have omarchy; then
+	# Our configs must not shadow Omarchy theme files.
+	if [ -f "$HOME/.config/alacritty/alacritty.toml" ]; then
+		if grep -q "omarchy/current/theme/alacritty.toml" "$HOME/.config/alacritty/alacritty.toml" 2>/dev/null; then
+			printf '    ok: alacritty imports Omarchy theme\n'
+		else
+			printf '    warning: ~/.config/alacritty/alacritty.toml does not import Omarchy theme\n'
+			printf '    hint: run `omarchy refresh config alacritty/alacritty.toml`\n'
+		fi
 	else
-		printf '    failed\n'
-		exit 1
+		printf '    skip: no alacritty config in HOME\n'
+	fi
+	if [ -f "$HOME/.config/kitty/kitty.conf" ]; then
+		if grep -q "omarchy/current/theme/kitty.conf" "$HOME/.config/kitty/kitty.conf" 2>/dev/null; then
+			printf '    ok: kitty includes Omarchy theme\n'
+		else
+			printf '    warning: ~/.config/kitty/kitty.conf does not include Omarchy theme\n'
+			printf '    hint: run `omarchy refresh config kitty/kitty.conf`\n'
+		fi
+	else
+		printf '    skip: no kitty config in HOME\n'
 	fi
 else
-	printf '    skip: kitty not installed\n'
+	printf '    skip: omarchy not installed (non-Omarchy machine)\n'
 fi
 
 step "neovim startup"

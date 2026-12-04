@@ -1,8 +1,10 @@
 # ── Environment ─────────────────────────────────────
 # --global (not the default universal) keeps generated state out of the repo.
+# Omarchy owns the default terminal (`omarchy install terminal`); only set
+# TERMINAL if the user has not already chosen one.
 set -gx EDITOR nvim
 set -gx VISUAL nvim
-set -gx TERMINAL kitty
+set -q TERMINAL; or set -gx TERMINAL ghostty
 fish_add_path --global --move $HOME/.local/bin
 if test -d $HOME/.cargo/bin
     fish_add_path --global $HOME/.cargo/bin
@@ -15,7 +17,7 @@ if status is-interactive
     set -g fish_greeting
     type -q starship; and starship init fish | source
 
-    # ── Palette ─────────────────────────────────────
+    # ── Palette (personal fish colors; Omarchy themes manage terminals) ──
     set -l fg      f2f4f8
     set -l comment 525252
     set -l sage    9db89a

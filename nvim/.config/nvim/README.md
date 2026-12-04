@@ -246,8 +246,9 @@ your `PATH`:
 SCSS, LaTeX, and Typst using the Kitty Graphics Protocol. `render-markdown.nvim`
 handles in-buffer Markdown styling, and LaTeX math is rendered too.
 
-Requirements: `kitty` and `ImageMagick` (`magick`), plus
-`allow-passthrough on` inside tmux (already set). If images do not appear, run
+Requirements: a Kitty-graphics terminal (`ghostty`, `kitty`, or `foot`) and
+`ImageMagick` (`magick`), plus `allow-passthrough on` inside tmux (Omarchy's
+tmux config already sets this). If images do not appear, run
 `:checkhealth snacks`. Optional: `tectonic` or `pdflatex` for LaTeX math, and
 `mmdc` for Mermaid diagrams. `chafa.nvim` remains available via `:ViewImage` as
 a fallback for terminals without Kitty graphics support.
@@ -291,7 +292,8 @@ a fallback for terminals without Kitty graphics support.
 
 **UI**
 
-- [oxocarbon.nvim](https://github.com/nyoom-engineering/oxocarbon.nvim) default colorscheme
+- [aether.nvim](https://github.com/omacom/aether.nvim) Omarchy theme (`omarchy theme set`), default when available
+- [oxocarbon.nvim](https://github.com/nyoom-engineering/oxocarbon.nvim) default colorscheme off-Omarchy
 - [tokyonight.nvim](https://github.com/folke/tokyonight.nvim) alternate colorscheme
 - [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim) statusline
 - [bufferline.nvim](https://github.com/akinsho/bufferline.nvim) buffer tabs

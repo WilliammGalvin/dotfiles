@@ -1,5 +1,29 @@
 # Changelog
 
+## [Unreleased]
+
+### Removed
+
+- Omarchy-managed stow packages `alacritty`, `kitty`, `starship`, and `tmux`.
+  Terminals, tmux, starship, hypr, and theming stay under
+  `omarchy theme set` / `omarchy refresh`. `check.sh` fails if they reappear.
+
+### Changed
+
+- `install.sh` stows only `environment`, `fish`, `git`, `nvim`; backs up
+  conflicting real files to `~/.local/share/dotfiles/backups/` and never
+  touches Omarchy-managed paths. `DOTFILES_PACKAGES` overrides the set.
+- `bootstrap.sh` detects Omarchy/Arch and uses `omarchy pkg add`
+  (fallback `pacman`); Fedora path unchanged minus terminals.
+- Fish no longer forces `TERMINAL=kitty`; sets `ghostty` only if unset to
+  respect `omarchy install terminal`. `environment.d` drops `TERMINAL` entirely.
+- `git/config` merges Omarchy defaults (co/br/ci/st aliases, diff, rerere,
+  pull/push, branch/tag sort) with delta pager extras.
+- Neovim defaults to `aether` when an Omarchy theme exists (new
+  `plugins/ui/aether.lua`), keeps `oxocarbon`/`tokyonight` fallbacks, and
+  `highlights.lua` defers to `aether` so `omarchy theme set` stays authoritative.
+- Docs (`README.md`, `AGENTS.md`, nvim `README.md`) are Omarchy-first.
+
 ## [1.0.0] - 2026-12-01
 
 First tagged release.
