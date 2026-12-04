@@ -13,7 +13,7 @@ return {
 	end,
 	opts = function()
 		-- The generated file returns a Lazy spec; reuse its color table when
-		-- available so :Theme aether matches the rest of the desktop.
+		-- available so nvim matches the rest of the desktop.
 		local ok, spec = pcall(dofile, vim.fn.expand("~/.local/state/omarchy/current/theme/neovim.lua"))
 		if ok and type(spec) == "table" and spec[1] and spec[1].opts and spec[1].opts.colors then
 			return { colors = spec[1].opts.colors }

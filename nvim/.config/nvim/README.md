@@ -140,14 +140,6 @@ This repository is my current nvim config for personal development.<br>
 - `Leader + g + s` stage selected lines
 - `Leader + g + r` reset selected lines
 
-### Colorscheme
-
-**Normal mode**
-
-- `Leader + u + c` pick a colorscheme (with preview)
-- `Leader + u + n` next colorscheme
-- `Leader + u + p` previous colorscheme
-
 ### Misc
 
 **Normal mode**
@@ -157,8 +149,13 @@ This repository is my current nvim config for personal development.<br>
 
 **Commands**
 
-- `:Theme [name]` set a colorscheme; `:Theme!` picks from all installed ones
 - `:FormatToggle` toggle format-on-save; `:FormatToggle!` toggles the current buffer
+
+## Theming
+
+There is none — Omarchy owns it. Neovim always uses the generated `aether`
+colorscheme (`omarchy theme set` updates it everywhere, including nvim).
+No theme picker, no overrides.
 
 ## Rust
 
@@ -292,9 +289,7 @@ a fallback for terminals without Kitty graphics support.
 
 **UI**
 
-- [aether.nvim](https://github.com/omacom/aether.nvim) Omarchy theme (`omarchy theme set`), default when available
-- [oxocarbon.nvim](https://github.com/nyoom-engineering/oxocarbon.nvim) default colorscheme off-Omarchy
-- [tokyonight.nvim](https://github.com/folke/tokyonight.nvim) alternate colorscheme
+- [aether.nvim](https://github.com/omacom/aether.nvim) Omarchy theme — the only colorscheme (`omarchy theme set`)
 - [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim) statusline
 - [bufferline.nvim](https://github.com/akinsho/bufferline.nvim) buffer tabs
 - [noice.nvim](https://github.com/folke/noice.nvim) command line and message popups

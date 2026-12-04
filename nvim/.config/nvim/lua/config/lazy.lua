@@ -27,11 +27,14 @@ require("lazy").setup({
 		{ import = "plugins.syntax" },
 		{ import = "plugins.ui" },
 	},
-	install = { colorscheme = { "aether", "oxocarbon", "habamax" } },
+	install = { colorscheme = { "aether", "habamax" } },
 	checker = { enabled = false },
 	change_detection = { notify = false },
 })
 
--- Startup plugins (including colorschemes) are loaded by this point, so it is
--- safe to restore the saved theme now.
-require("config.actions.themes").restore()
+-- Omarchy owns the theme: always use the generated aether colorscheme,
+-- falling back to built-in habamax when it is unavailable (non-Omarchy).
+local ok = pcall(vim.cmd.colorscheme, "aether")
+if not ok then
+	vim.cmd.colorscheme("habamax")
+end

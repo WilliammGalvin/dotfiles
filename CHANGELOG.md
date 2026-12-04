@@ -4,6 +4,12 @@
 
 ### Removed
 
+- All personal nvim theming: the theme registry, switcher, `:Theme` command,
+  highlight overrides, and the `oxocarbon`/`tokyonight` plugins. Neovim now
+  always uses Omarchy's generated `aether` colorscheme.
+
+### Removed
+
 - Omarchy-managed stow packages `alacritty`, `kitty`, `starship`, and `tmux`.
   Terminals, tmux, starship, hypr, and theming stay under
   `omarchy theme set` / `omarchy refresh`. `check.sh` fails if they reappear.
